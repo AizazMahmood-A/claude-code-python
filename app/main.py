@@ -51,9 +51,10 @@ writeTool = {
 def read(file_path: str) -> str:
     with open(file_path, "r") as f:
         return f.read()
-def write(file_path: str, content: str):
+def write(file_path: str, content: str) -> str:
     with open(file_path, "w") as f:
          f.write(content)
+    return content
 
 TOOLS = {"Read" : read,
          "Write": write}
