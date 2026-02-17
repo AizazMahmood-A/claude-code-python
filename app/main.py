@@ -25,8 +25,11 @@ readTool = {
     }
   }
 }
+def read(file_path: str) -> str:
+    with open(file_path, "r") as f:
+        return f.read()
 
-
+TOOLS = {"read" : read}
 
 def main():
     p = argparse.ArgumentParser()
@@ -37,35 +40,37 @@ def main():
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+    messages = [{"role": "user", "content": args.p}]
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=messages,
+            tools=[
+                readTool,
+            ]
+        )
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=[
-            readTool,
-        ]
-    )
+        if not chat.choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+        new_message = chat.choices[0].message
+        messages.append(messages)
 
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+        if new_message.tool_calls:
+            for tool_call in new_message.tool_calls:
+                fn = tool_call.function
+                function = fn.name
+                args = json.loads(fn.arguments)
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": TOOLS[function](**args),
+                })
 
-    # TODO: Uncomment the following line to pass the first stage
-    # print(chat.choices[0].message.content)
+        if chat.choices[0].finish_reason == "stop":
+            break
 
-    if chat.choices[0].message.tool_calls:
-        for tool_call in chat.choices[0].message.tool_calls:
-            if tool_call.function.name == "Read":
-                func_args = json.loads(tool_call.function.arguments)
-                file_path = func_args["file_path"]
-                with open(file_path, "r") as f:
-                    content = f.read()
-                print(content)
-    else:
         print(chat.choices[0].message.content)
-
 
 
 
