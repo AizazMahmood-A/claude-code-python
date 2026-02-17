@@ -74,6 +74,7 @@ def main():
             messages=messages,
             tools=[
                 readTool,
+                writeTool,
             ]
         )
 
