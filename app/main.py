@@ -25,11 +25,38 @@ readTool = {
     }
   }
 }
+
+writeTool = {
+  "type": "function",
+  "function": {
+    "name": "Write",
+    "description": "Write content to a file",
+    "parameters": {
+      "type": "object",
+      "required": ["file_path", "content"],
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "The path of the file to write to"
+        },
+        "content": {
+          "type": "string",
+          "description": "The content to write to the file"
+        }
+      }
+    }
+  }
+}
+
 def read(file_path: str) -> str:
     with open(file_path, "r") as f:
         return f.read()
+def write(file_path: str, content: str):
+    with open(file_path, "w") as f:
+         f.write(content)
 
-TOOLS = {"Read" : read}
+TOOLS = {"Read" : read,
+         "Write": write}
 
 def main():
     p = argparse.ArgumentParser()
