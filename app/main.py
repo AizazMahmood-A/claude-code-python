@@ -1,5 +1,6 @@
 import argparse
 import os
+import subprocess
 import sys
 import  json
 from openai import OpenAI
@@ -48,6 +49,30 @@ writeTool = {
   }
 }
 
+bachTool = {
+  "type": "function",
+  "function": {
+    "name": "Bash",
+    "description": "Execute a shell command",
+    "parameters": {
+      "type": "object",
+      "required": ["command"],
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "The command to execute"
+        }
+      }
+    }
+  }
+}
+
+def bash(**args):
+    command = args["command"]
+    print(command)
+    result = subprocess.run(command.split(), capture_output=True)
+    return f"exit_code: ${result.returncode}\noutput:\n${result.stdout}\nerror:\n${result.stderr}"
+
 def read(file_path: str) -> str:
     with open(file_path, "r") as f:
         return f.read()
@@ -57,7 +82,8 @@ def write(file_path: str, content: str) -> str:
     return content
 
 TOOLS = {"Read" : read,
-         "Write": write}
+         "Write": write,
+         "Bash": bash,}
 
 def main():
     p = argparse.ArgumentParser()
@@ -76,6 +102,7 @@ def main():
             tools=[
                 readTool,
                 writeTool,
+                bachTool,
             ]
         )
 
