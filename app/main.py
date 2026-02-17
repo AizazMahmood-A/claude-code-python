@@ -54,7 +54,7 @@ def main():
             raise RuntimeError("no choices in response")
 
         new_message = chat.choices[0].message
-        messages.append(messages)
+        messages.append(new_message)
 
         if new_message.tool_calls:
             for tool_call in new_message.tool_calls:
