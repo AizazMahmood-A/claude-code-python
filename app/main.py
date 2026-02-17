@@ -70,7 +70,7 @@ def main():
         if chat.choices[0].finish_reason == "stop":
             break
 
-        print(chat.choices[0].message.content)
+    print(chat.choices[0].message.content)
 
 
 
